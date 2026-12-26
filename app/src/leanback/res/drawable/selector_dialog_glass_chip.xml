@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <corners android:radius="6.0dip" />
+            <solid android:color="#38363a70" />
+            <stroke android:width="1.0dip" android:color="#1f9b9fd0" />
+            <padding android:left="14.0dip" android:top="8.0dip" android:right="14.0dip" android:bottom="8.0dip" />
+        </shape>
+    </item>
+    <item android:state_focused="true" android:state_selected="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="6.0dip" />
+            <solid android:color="#b33e7892" />
+            <stroke android:width="2.0dip" android:color="#e6a8eeff" />
+            <padding android:left="13.0dip" android:top="7.0dip" android:right="13.0dip" android:bottom="7.0dip" />
+        </shape>
+    </item>
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="6.0dip" />
+            <solid android:color="#b35955a5" />
+            <stroke android:width="2.0dip" android:color="#e6c7c2ff" />
+            <padding android:left="13.0dip" android:top="7.0dip" android:right="13.0dip" android:bottom="7.0dip" />
+        </shape>
+    </item>
+    <item android:state_checked="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="6.0dip" />
+            <solid android:color="#a83a7088" />
+            <stroke android:width="1.0dip" android:color="#cc73ddf7" />
+            <padding android:left="14.0dip" android:top="8.0dip" android:right="14.0dip" android:bottom="8.0dip" />
+        </shape>
+    </item>
+    <item android:state_activated="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="6.0dip" />
+            <solid android:color="#a83a7088" />
+            <stroke android:width="1.0dip" android:color="#cc73ddf7" />
+            <padding android:left="14.0dip" android:top="8.0dip" android:right="14.0dip" android:bottom="8.0dip" />
+        </shape>
+    </item>
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="6.0dip" />
+            <solid android:color="#a83a7088" />
+            <stroke android:width="1.0dip" android:color="#cc73ddf7" />
+            <padding android:left="14.0dip" android:top="8.0dip" android:right="14.0dip" android:bottom="8.0dip" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="6.0dip" />
+            <solid android:color="#78383c73" />
+            <stroke android:width="1.0dip" android:color="#3d9b9fd0" />
+            <padding android:left="14.0dip" android:top="8.0dip" android:right="14.0dip" android:bottom="8.0dip" />
+        </shape>
+    </item>
+</selector>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple android:color="#1f0b57d0"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="8.0dip" />
+            <solid android:color="@color/dialog_outlined_button_bg" />
+            <stroke android:width="1.0dip" android:color="@color/dialog_outlined_button_stroke" />
+            <padding android:left="12.0dip" android:top="8.0dip" android:right="12.0dip" android:bottom="8.0dip" />
+        </shape>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <corners android:radius="8.0dip" />
+            <solid android:color="@color/white" />
+        </shape>
+    </item>
+</ripple>

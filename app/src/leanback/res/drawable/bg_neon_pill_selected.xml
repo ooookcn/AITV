@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A方案：选中态 —— 青蓝渐变 + 青描边 2dp -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="20dp" />
+    <gradient
+        android:startColor="#0891B2"
+        android:endColor="#6366F1"
+        android:angle="135" />
+    <stroke
+        android:width="2dp"
+        android:color="#FF22D3EE" />
+</shape>

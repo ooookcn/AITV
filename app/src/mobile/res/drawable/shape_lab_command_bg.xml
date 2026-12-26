@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 命令列表项背景：默认 20% 黑 8dp 圆角，聚焦时 40% 黑 + 1.5dp 白描边 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/black_40" />
+            <corners android:radius="8dp" />
+            <stroke android:width="1.5dp" android:color="@color/white" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/black_20" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+</selector>

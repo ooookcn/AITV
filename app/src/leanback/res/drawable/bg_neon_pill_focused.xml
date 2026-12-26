@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A方案：聚焦态 —— 亮紫粗描边 2.5dp + 深紫背景 + 发光层（layer-list） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 外层发光（厚软描边模拟） -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#33E879F9" />
+        </shape>
+    </item>
+    <!-- 向内缩进 3dp，内层实体 -->
+    <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="17dp" />
+            <solid android:color="#59A855F7" />
+            <stroke
+                android:width="2dp"
+                android:color="#FFE879F9" />
+        </shape>
+    </item>
+</layer-list>

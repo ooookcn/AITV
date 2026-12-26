@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 筛选项 chip 背景 selector：按 state_focused / state_selected 分发 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 已选中（勾选）且有焦点：selected 样式优先，叠加 focused -->
+    <item android:state_focused="true" android:state_selected="true"
+          android:drawable="@drawable/bg_neon_pill_selected" />
+    <!-- 仅聚焦（遥控器光标在上面，未勾选） -->
+    <item android:state_focused="true"
+          android:drawable="@drawable/bg_neon_pill_focused" />
+    <!-- 已选中但没焦点 -->
+    <item android:state_selected="true"
+          android:drawable="@drawable/bg_neon_pill_selected" />
+    <!-- 默认 -->
+    <item android:drawable="@drawable/bg_neon_pill_normal" />
+</selector>

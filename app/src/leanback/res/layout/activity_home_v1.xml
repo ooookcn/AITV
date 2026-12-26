@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 默认样式：AITV 按钮 + 导航栏 + 分类 TAB + 推荐列表，背景为壁纸 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 主容器：垂直排列，navBar + typeRecycler + 推荐列表 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- 顶部 navBar：固定高度 56dp，所有 pill 40dp 居中对齐 -->
+        <LinearLayout
+            android:id="@+id/navBar"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/homeBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:background="@drawable/selector_item_round"
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:nextFocusDown="@id/typeRecycler"
+                android:nextFocusRight="@id/navRecycler"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:singleLine="true"
+                android:text="@string/app_name"
+                android:textColor="@color/text"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:stateListAnimator="@null" />
+
+            <androidx.leanback.widget.HorizontalGridView
+                android:id="@+id/navRecycler"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:layout_gravity="center_vertical"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:nextFocusDown="@id/typeRecycler"
+                android:nextFocusLeft="@id/homeBtn"
+                android:nextFocusRight="@id/siteName"
+                app:focusOutEnd="true"
+                app:focusOutFront="false" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/siteName"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:background="@drawable/selector_item_round"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:nextFocusLeft="@id/navRecycler"
+                android:nextFocusDown="@id/typeRecycler"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:singleLine="true"
+                android:text="@string/app_name"
+                android:textColor="@color/text"
+                android:textSize="15sp"
+                android:stateListAnimator="@null" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/weekday"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/selector_item_round"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:singleLine="true"
+                android:textColor="@color/text"
+                android:textSize="14sp"
+                android:clickable="false"
+                android:focusable="false" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/clock"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/selector_item_round"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:singleLine="true"
+                android:textColor="@color/text"
+                android:textSize="14sp"
+                android:clickable="false"
+                android:focusable="false" />
+        </LinearLayout>
+
+        <!-- 分类 TAB -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/typeRecycler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone"
+            android:nextFocusUp="@id/navRecycler"
+            android:nextFocusDown="@id/recycler"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:descendantFocusability="afterDescendants"
+            android:focusable="true" />
+
+        <!-- 推荐内容区域 -->
+        <com.fongmi.android.tv.ui.custom.CustomVerticalGridView
+            android:id="@+id/recycler"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="24dp"
+            android:nextFocusUp="@id/typeRecycler"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            app:focusOutEnd="true"
+            app:focusOutFront="true" />
+    </LinearLayout>
+
+    <!-- 加载进度指示器（独立层，不包含 recycler） -->
+    <com.fongmi.android.tv.ui.custom.ProgressLayout
+        android:id="@+id/overlayProgress"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- hero 占位（v1 不显示 TMDB 海报，仅保留 ID 供代码 findViewById） -->
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/heroBg"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:contentDescription="@null" />
+
+    <ImageView
+        android:id="@+id/heroLogoImg"
+        android:visibility="gone"
+        android:layout_width="wrap_content"
+        android:layout_height="72dp"
+        android:scaleType="fitStart"
+        android:adjustViewBounds="true" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/heroNameText"
+        android:visibility="gone"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/heroMetaText"
+        android:visibility="gone"
+        android:layout_width="wrap_content"
+        android:layout_height="20dp" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/heroDescText"
+        android:visibility="gone"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp" />
+
+    <FrameLayout
+        android:id="@+id/overlayEmpty"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <FrameLayout
+        android:id="@+id/webOverlay"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</FrameLayout>
