@@ -1,7 +1,7 @@
 # AITV
 
 <p align="center">
-  <img src="other/image/logo-1.png" width="108" alt="AITV Logo" />
+  <img src="other/image/AITVco.jpg" width="120" alt="AITV Logo" />
 </p>
 
 <p align="center"><b>把「可编程网页首页」装进播放器 —— 手机与 TV 双端一体的开放影音内核</b></p>
@@ -10,7 +10,7 @@
   <img alt="Version" src="https://img.shields.io/badge/Version-2.0.6-5B5BD6?style=flat-square" />
   <img alt="Flavors" src="https://img.shields.io/badge/Flavors-Mobile%20%7C%20Leanback-2F855A?style=flat-square" />
   <img alt="ApplicationId" src="https://img.shields.io/badge/Package-aitv4.okfm.cn-0EA5E9?style=flat-square" />
-  <img alt="SDK" src="https://img.shields.io/badge/minSdk-24%20%7C%20compileSdk-37-111827?style=flat-square" />
+  <img alt="SDK" src="https://img.shields.io/badge/SDK-minSdk%2024%20%7C%20compileSdk%2037-111827?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/License-GPL--3.0-555555?style=flat-square" />
 </p>
 
