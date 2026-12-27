@@ -18,6 +18,14 @@
 
 ---
 
+
+## 界面预览
+
+<p align="center"><img src="screenshots/aitv-tv.webp" alt="AITV · TV 端界面预览" width="92%" /></p>
+
+<p align="center"><img src="screenshots/aitv-mobile.webp" alt="AITV · 手机端界面预览" width="92%" /></p>
+
+
 ## 核心特色
 
 ### 1. WebHome：用 HTML / CSS / JS 写你的专属首页
