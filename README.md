@@ -7,14 +7,14 @@
 <p align="center"><b>把「可编程网页首页」装进播放器 —— 手机与 TV 双端一体的开放影音内核</b></p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/Version-2.0.6-5B5BD6?style=flat-square" />
+  <img alt="Version" src="https://img.shields.io/badge/Version-2.0.9-5B5BD6?style=flat-square" />
   <img alt="Flavors" src="https://img.shields.io/badge/Flavors-Mobile%20%7C%20Leanback-2F855A?style=flat-square" />
   <img alt="ApplicationId" src="https://img.shields.io/badge/Package-aitv4.okfm.cn-0EA5E9?style=flat-square" />
   <img alt="SDK" src="https://img.shields.io/badge/SDK-minSdk%2024%20%7C%20compileSdk%2037-111827?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/License-GPL--3.0-555555?style=flat-square" />
 </p>
 
-> AITV 是一款基于 FongMi / CatVod 生态（上游 WebHTV）深度二次开发的 Android 影音播放器，应用包名 `aitv4.okfm.cn`，当前版本 `2.0.6`（versionCode `206`）。它不只是一个「播放壳」：通过 **WebHome 自定义网页首页 + App Native SDK**、**MPV / Media3 / IJK 多内核**、**局域网设备管理与多端同步**、**远程托管与播放回调 Webhook**，把界面、源、播放、同步和运维串成一套完整的开放体系。
+> AITV 是一款基于 FongMi / CatVod 生态（上游 WebHTV）深度二次开发的 Android 影音播放器，应用包名 `aitv4.okfm.cn`，当前版本 `2.0.9`（versionCode `209`）。它不只是一个「播放壳」：通过 **WebHome 自定义网页首页 + App Native SDK**、**MPV / Media3 / IJK 多内核**、**局域网设备管理与多端同步**、**远程托管与播放回调 Webhook**，把界面、源、播放、同步和运维串成一套完整的开放体系。
 
 ---
 
@@ -58,7 +58,7 @@
 
 | 维度 | 规格说明 |
 | --- | --- |
-| 应用版本 | `2.0.6`（versionCode `206`），包名 `aitv4.okfm.cn` |
+| 应用版本 | `2.0.9`（versionCode `209`），包名 `aitv4.okfm.cn` |
 | 双端 Flavor | `mobile`（手机触控）与 `leanback`（TV 大屏） |
 | JDK / Gradle | JDK 21、Gradle Wrapper 9.5.1（AGP 9.2.1） |
 | Python 运行时 | Python 3.10（Chaquopy 固定版本，用于 PY Spider） |
