@@ -24,7 +24,9 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.config.CatMd5;
 import com.fongmi.android.tv.api.config.LiveConfig;
+import com.fongmi.android.tv.api.config.LocalJs;
 import com.fongmi.android.tv.api.config.LocalPy;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
@@ -160,19 +162,22 @@ public class ConfigDialog extends BaseAlertDialog {
         Notify.progress(activity);
         Task.submit(() -> {
             try {
-                int count = LocalPy.importTree(App.get(), treeUri);
+                int py = LocalPy.importTree(App.get(), treeUri);
+                int js = LocalJs.importTree(App.get(), treeUri);
                 App.post(() -> {
                     Notify.dismiss();
+                    int count = py + js;
                     if (count > 0) {
-                        Notify.show("已导入 " + count + " 个 PY 源");
-                        // 自动切换到"本地PY合集"
-                        Config merged = LocalPy.get();
+                        Notify.show("已导入 " + count + " 个 PY/JS 源");
+                        // 自动切换到对应的本地脚本合集
+                        boolean preferJs = js > 0 && (py == 0 || js >= py);
+                        Config merged = preferJs ? LocalJs.get() : LocalPy.get();
                         if (merged != null && !isStateSaved()) {
                             dismiss();
                             ((ConfigListener) activity).setConfig(merged);
                         }
                     } else {
-                        Notify.show("未找到 .py 文件");
+                        Notify.show("未找到 .py / .js 文件");
                     }
                 });
             } catch (Throwable e) {
@@ -230,9 +235,13 @@ public class ConfigDialog extends BaseAlertDialog {
     }
 
     private void onPositive(View view) {
+        String name = binding.name.getText().toString().trim();
+        String text = binding.text.getText().toString().trim();
+        if (type == 0 && !edit && CatMd5.isMd5Url(text)) {
+            addCatMd5(text, name);
+            return;
+        }
         try {
-            String name = binding.name.getText().toString().trim();
-            String text = binding.text.getText().toString().trim();
             Config config = saveConfig(text, name);
             if (config == null) {
                 Notify.show(R.string.remote_trust_config_url_required);
@@ -248,11 +257,40 @@ public class ConfigDialog extends BaseAlertDialog {
         }
     }
 
+    private void addCatMd5(String text, String name) {
+        if (getActivity() == null) return;
+        FragmentActivity activity = requireActivity();
+        Notify.progress(activity);
+        Task.submit(() -> {
+            try {
+                Config config = CatMd5.add(text, name);
+                App.post(() -> {
+                    Notify.dismiss();
+                    
+                    if (!isStateSaved()) {
+                        dismiss();
+                        ((ConfigListener) activity).setConfig(config);
+                    }
+                });
+            } catch (Throwable e) {
+                App.post(() -> {
+                    Notify.dismiss();
+                    Notify.show("猫源导入失败: " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
+                });
+            }
+        });
+    }
+
     private Config saveConfig(String text, String name) {
         if (text.isEmpty()) {
             if (!edit) return null;
             if (!TextUtils.isEmpty(url)) Config.delete(url, type);
             return getStoredConfig();
+        }
+        if (type == 0 && !edit) {
+            String raw = text.startsWith("/") ? "file://" + text : text;
+            if (LocalJs.isJsUrl(raw)) return LocalJs.add(raw);
+            if (LocalPy.isPyUrl(raw)) return LocalPy.add(raw);
         }
         // 安全网：确保 URL 有正确 scheme
         text = sanitizeUrl(text);

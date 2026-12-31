@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.config.CatMd5;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.databinding.AdapterApiManagerBinding;
 
@@ -29,6 +30,9 @@ public class ApiManagerAdapter extends RecyclerView.Adapter<ApiManagerAdapter.Vi
         void onSelect(Config item);
 
         void onDelete(Config item);
+
+        default void onConfig(Config item) {
+        }
     }
 
     public ApiManagerAdapter load(int type, String currentUrl) {
@@ -77,10 +81,16 @@ public class ApiManagerAdapter extends RecyclerView.Adapter<ApiManagerAdapter.Vi
         holder.binding.name.setText(name);
         holder.binding.url.setText(item.getUrl());
         holder.binding.radio.setImageResource(selected ? R.drawable.ic_api_check_circle : R.drawable.ic_api_radio);
-        holder.binding.name.setTextColor(selected ? 0xFF2E9C89 : 0xFF202326);
+        holder.binding.radio.setAlpha(selected ? 1f : 0.55f);
+        holder.binding.name.setTextColor(selected ? 0xFF2EBDFF : 0xFF202326);
+        holder.binding.currentTag.setVisibility(selected ? android.view.View.VISIBLE : android.view.View.GONE);
+        holder.binding.getRoot().setBackgroundResource(selected ? R.drawable.bg_api_item_selected : R.drawable.bg_api_item);
         holder.binding.getRoot().setActivated(selected);
         holder.binding.getRoot().setOnClickListener(v -> listener.onSelect(item));
         holder.binding.delete.setOnClickListener(v -> listener.onDelete(item));
+        boolean cat = CatMd5.isMd5Url(item.getUrl());
+        holder.binding.btnConfig.setVisibility(cat ? View.VISIBLE : View.GONE);
+        holder.binding.btnConfig.setOnClickListener(v -> listener.onConfig(item));
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {

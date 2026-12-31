@@ -13,6 +13,7 @@ import com.fongmi.android.tv.databinding.ActivitySettingTmdbBinding;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.TmdbDialog;
+import com.fongmi.android.tv.ui.theme.SettingCatStyle;
 
 public class SettingTmdbActivity extends BaseActivity {
 
@@ -29,6 +30,7 @@ public class SettingTmdbActivity extends BaseActivity {
 
     @Override
     protected void initView(Bundle savedInstanceState) {
+        SettingCatStyle.apply(mBinding.getRoot());
         mBinding.toolbar.setNavigationOnClickListener(v -> finish());
         setText();
     }

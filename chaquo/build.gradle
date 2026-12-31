@@ -13,6 +13,9 @@ android {
         targetSdk libs.versions.targetSdk.get().toInteger()
         python {
             version = "3.10"
+            // 本机存在 Python 3.10 时显式指定，避免 Chaquopy 找不到 buildPython
+            def localBuildPython = new File("I:/python/python.exe")
+            if (localBuildPython.exists()) buildPython = [localBuildPython.absolutePath]
             pip {
                 install("-r", "requirements.txt")
             }

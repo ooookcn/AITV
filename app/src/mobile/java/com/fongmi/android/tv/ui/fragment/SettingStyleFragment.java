@@ -25,6 +25,7 @@ import com.fongmi.android.tv.ui.dialog.ConfigDialog;
 import com.fongmi.android.tv.ui.dialog.DesktopPickerDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.ThemeDialog;
+import com.fongmi.android.tv.ui.theme.SettingCatStyle;
 import com.fongmi.android.tv.ui.theme.Skin;
 import com.fongmi.android.tv.utils.DesktopSwitcher;
 import com.fongmi.android.tv.utils.Notify;
@@ -53,6 +54,7 @@ public class SettingStyleFragment extends BaseFragment implements ConfigListener
 
     @Override
     protected void initView() {
+        SettingCatStyle.apply(mBinding.getRoot(), SettingCatStyle.ACCENT_GREEN);
         EventBus.getDefault().register(this);
         uiScales = ResUtil.getStringArray(R.array.select_ui_scale);
         imageSizes = ResUtil.getStringArray(R.array.select_size);

@@ -12,6 +12,7 @@ import com.fongmi.android.tv.databinding.ActivitySettingAitvBinding;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.ThemeDialog;
+import com.fongmi.android.tv.ui.theme.SettingCatStyle;
 import com.fongmi.android.tv.ui.theme.TvSkin;
 
 public class SettingAitvActivity extends BaseActivity {
@@ -30,18 +31,18 @@ public class SettingAitvActivity extends BaseActivity {
     @Override
     protected void initView(Bundle savedInstanceState) {
         applySkin();
-        mBinding.lab.requestFocus();
+        SettingCatStyle.apply(mBinding.getRoot());
+        mBinding.adblock.requestFocus();
         setText();
     }
 
     private void applySkin() {
         // 给每个 item 行加 selector 背景
-        View[] rows = {mBinding.lab, mBinding.adblock, mBinding.tmdb, mBinding.aiService, mBinding.theme};
+        View[] rows = {mBinding.adblock, mBinding.tmdb, mBinding.aiService, mBinding.theme};
         for (View v : rows) v.setBackgroundResource(R.drawable.selector_item);
     }
 
     private void setText() {
-        mBinding.labText.setText(getString(R.string.setting_lab_summary));
         mBinding.adblockText.setText(getString(Setting.isAdBlockEnabled()
                 ? R.string.setting_adblock_summary_on : R.string.setting_adblock_summary));
         mBinding.tmdbText.setText(getString(Setting.isTmdbEnabled()
@@ -53,7 +54,6 @@ public class SettingAitvActivity extends BaseActivity {
 
     @Override
     protected void initEvent() {
-        mBinding.lab.setOnClickListener(v -> LabActivity.start(this));
         mBinding.adblock.setOnClickListener(v -> SettingAdActivity.start(this));
         mBinding.tmdb.setOnClickListener(v -> SettingTmdbActivity.start(this));
         mBinding.aiService.setOnClickListener(v -> SettingAiActivity.start(this));

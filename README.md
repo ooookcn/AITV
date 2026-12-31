@@ -7,14 +7,14 @@
 <p align="center"><b>把「可编程网页首页」装进播放器 —— 手机与 TV 双端一体的开放影音内核</b></p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/Version-2.0.9-5B5BD6?style=flat-square" />
+  <img alt="Version" src="https://img.shields.io/badge/Version-4.0.0%20(code%20400)-5B5BD6?style=flat-square" />
   <img alt="Flavors" src="https://img.shields.io/badge/Flavors-Mobile%20%7C%20Leanback-2F855A?style=flat-square" />
   <img alt="ApplicationId" src="https://img.shields.io/badge/Package-aitv4.okfm.cn-0EA5E9?style=flat-square" />
   <img alt="SDK" src="https://img.shields.io/badge/SDK-minSdk%2024%20%7C%20compileSdk%2037-111827?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/License-GPL--3.0-555555?style=flat-square" />
 </p>
 
-> AITV 是一款基于 FongMi / CatVod 生态（上游 WebHTV）深度二次开发的 Android 影音播放器，应用包名 `aitv4.okfm.cn`，当前版本 `2.0.9`（versionCode `209`）。它不只是一个「播放壳」：通过 **WebHome 自定义网页首页 + App Native SDK**、**MPV / Media3 / IJK 多内核**、**局域网设备管理与多端同步**、**远程托管与播放回调 Webhook**，把界面、源、播放、同步和运维串成一套完整的开放体系。
+> AITV 是一款基于 FongMi / CatVod 生态（上游 WebHTV）深度二次开发的 Android 影音播放器，应用包名 `aitv4.okfm.cn`，当前版本 `4.0.0`（versionCode `400`）。它不只是一个「播放壳」：通过 **WebHome 自定义网页首页 + App Native SDK**、**MPV / Media3 / IJK 多内核**、**局域网设备管理与多端同步**、**远程托管与播放回调 Webhook**，把界面、源、播放、同步和运维串成一套完整的开放体系。
 
 ---
 
@@ -25,6 +25,23 @@
 
 <p align="center"><img src="screenshots/aitv-mobile.webp" alt="AITV · 手机端界面预览" width="92%" /></p>
 
+
+## 下载安装
+
+👉 **[前往 Releases 下载最新版 APK（手机版 / TV版 × 32位 / 64位）](https://github.com/ooookcn/AITV/releases/latest)**
+
+> **安装注意**：4.0.0 正式交付的四个安装包为 **Android Debug v2 签名**。若设备上已安装旧正式签名版本，**请先备份配置并卸载旧版后再安装**，不可直接覆盖。猫源所需的 Node.js 运行时**仅支持 64 位安装包**。
+
+## 4.0.0 更新亮点（版本 4.0.0 / versionCode 400）
+
+- **彻底移除「实验室」，安装包大幅瘦身**：手机版与 TV 版彻底移除实验室入口、页面、全部子选项、tab、布局与设置项，不再随包打包约 109 MB 的 PHP / Python / Node.js 运行环境压缩包。
+- **猫源 Node.js 按需恢复**：由内置引导脚本 `catmd5_boot.js`（`app/src/main/assets/catmd5_boot.js`）引导，优先读取本地 `/storage/emulated/0/AITV/EnvFiles/nodejs.zip`，否则按清单 4 路并发下载 7 个分片并校验 SHA256；仅猫源需要时启用，需 64 位设备。
+- **CatPawOpen 猫源自动预置源与加载提速**：导入猫源时自动并发预置首批 24 个常用视频源（荐片 / 独播库 / 爱动漫等），并与 Node 运行时并行处理，无需手动进配置面板或重启服务；支持 Node 7 分片并发（实测 51.5 MB 约 5 秒）、猫源双线路 6 段 Range 竞速、12 小时 MD5 缓存命中跳过下载与存活服务复用。模拟器从零到「配置 + 24 个视频源」实测约 36 秒（此前超过 150 秒且仅显示 1 个配置），后续启动秒开。接口管理列表新增「配置」入口直达 `/website` 源仓库，可按需勾选其余 73 个源。
+- **Python / JS / drpy2 / 猫源全支持**：Chaquopy Python 脚本执行（网上 `.py` 免改导入、本地 `.py` 直读）、QuickJS 规则与 drpy2 宿主函数、CatVod `index.js.md5` 猫源解析与自愈。
+- **切换接口与选择站点高亮定位**：打开弹窗自动滚动到当前使用的源/站点，蓝色描边卡片 +「当前使用」标签；搜索胶囊缩小并移到「选择站点」标题右侧。
+- **稳定性修复**：修复 `catDartServerPort` 宿主消息桥与 socket 层 DNS 预解析（绕过 houdini 下 libuv 原生 `getaddrinfo` 崩溃），补齐接口选择/设置等异步回调生命周期防护，消除 `Fragment not attached to an activity` 崩溃。
+
+---
 
 ## 核心特色
 
@@ -58,7 +75,7 @@
 
 | 维度 | 规格说明 |
 | --- | --- |
-| 应用版本 | `2.0.9`（versionCode `209`），包名 `aitv4.okfm.cn` |
+| 应用版本 | `4.0.0`（versionCode `400`），包名 `aitv4.okfm.cn` |
 | 双端 Flavor | `mobile`（手机触控）与 `leanback`（TV 大屏） |
 | JDK / Gradle | JDK 21、Gradle Wrapper 9.5.1（AGP 9.2.1） |
 | Python 运行时 | Python 3.10（Chaquopy 固定版本，用于 PY Spider） |
@@ -81,11 +98,13 @@
 ## 目录导航
 
 ```text
-app/                  主应用模块（含 mobile / leanback flavor 与内置 native 预编译库）
+app/                  主应用模块（src/main 公共层、src/mobile 手机版、src/leanback TV 版）
+chaquo/               Chaquopy Python 运行时模块（PY Spider 支持）
+app/src/main/assets/catmd5_boot.js   猫源引导脚本（CatPawOpen / CatVod index.js.md5 启动与预置）
 quickjs/              QuickJS 脚本引擎桥接模块
 webhome-devkit/       WebHome 开发文档、主页模板、扩展示例与调试工具
 gradle/               Gradle 版本目录与构建配置
-build.gradle.kts      项目级构建配置
+build.gradle           项目级构建与版本配置（4.0.0 / 400，聚合 Release 产物与更新说明）
 LICENSE.md            GNU GPL v3 许可证全文
 ```
 

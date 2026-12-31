@@ -133,12 +133,13 @@
     <string name="api_mgr_local">本機匯入</string>
     <string name="api_mgr_name_hint">自訂介面名稱</string>
     <string name="api_mgr_name_default">介面: %1$d</string>
-    <string name="api_mgr_url_hint">位址 例: https://… 或 .py 指令碼</string>
+    <string name="api_mgr_url_hint">位址 例: https://… 或 .py / .js / .js.md5</string>
     <string name="api_mgr_use">使用此源</string>
-    <string name="api_mgr_batch_py">批量匯入PY</string>
+    <string name="api_mgr_batch_py">批量匯入PY/JS</string>
     <string name="api_mgr_local_py">本機PY源</string>
-    <string name="api_mgr_py_imported">已匯入 %1$d 個PY源</string>
-    <string name="api_mgr_py_none">資料夾內找不到 .py 指令碼</string>
+    <string name="api_mgr_local_js">本機JS源</string>
+    <string name="api_mgr_py_imported">已匯入 %1$d 個PY/JS源</string>
+    <string name="api_mgr_py_none">資料夾內找不到 .py / .js 指令碼</string>
     <string name="api_mgr_cancel">取消</string>
     <string name="api_mgr_confirm">新增</string>
     <string name="api_mgr_empty">暫無介面，點擊右上角 + 新增</string>
@@ -148,6 +149,7 @@
     <string name="api_mgr_section_empty">暫無介面，點擊右側 + 新增</string>
     <string name="api_picker_title">切換介面</string>
     <string name="api_picker_empty">暫無介面，點擊下方按鈕新增</string>
+    <string name="api_picker_current">目前使用</string>
     <string name="site_dialog_title">選擇站點</string>
 
     <!-- Banner -->

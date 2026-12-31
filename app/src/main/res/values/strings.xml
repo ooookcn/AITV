@@ -1158,7 +1158,7 @@
     <string name="setting_show">Show</string>
     <string name="setting_hide">Hide</string>
     <string name="dialog_select_title">Select chapter</string>
-    <string name="dialog_config_hint">Please enter the config…</string>
+    <string name="dialog_config_hint">Please enter the config… (.json / .py / .js / .js.md5)</string>
     <string name="dialog_config_name">Please enter the name…</string>
     <string name="dialog_config_url">Please enter the url…</string>
 
@@ -1602,6 +1602,7 @@
     <string name="setting_theme_skin">Theme</string>
     <string name="setting_theme_beautify">Theme Beautify</string>
     <string name="api_mgr_local_py">Local PY Sources</string>
+    <string name="api_mgr_local_js">Local JS Sources</string>
     <!-- TMDB -->
     <string name="setting_tmdb">TMDB 影视数据</string>
     <string name="setting_tmdb_summary">未配置 · 使用默认</string>
@@ -1639,15 +1640,6 @@
     <string name="setting_ai_group_recommendation">推荐组</string>
     <string name="setting_ai_recommendation">AI 推荐开关</string>
     <string name="setting_ai_config">AI 服务配置</string>
-    <!-- 实验室 -->
-    <string name="setting_lab">实验室</string>
-    <string name="setting_lab_summary">关闭</string>
-    <string name="setting_lab_summary_on">已启用</string>
-    <string name="setting_lab_force_h265">强制 H.265 解码</string>
-    <string name="setting_lab_preload_next">预加载下一集</string>
-    <string name="setting_lab_hw_decode">优先硬解码</string>
-    <string name="setting_lab_low_latency">低延迟模式</string>
-
     <!-- ===== 复刻默影视 ===== -->
     <string name="setting_tmdb_title">TMDB 影视数据</string>
     <string name="setting_ai_title">AI 服务</string>

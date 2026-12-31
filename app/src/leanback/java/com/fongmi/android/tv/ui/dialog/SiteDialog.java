@@ -204,7 +204,13 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         List<Site> items = adapter.getItems();
         for (int i = 0; i < items.size(); i++) {
             if (items.get(i).isSelected()) {
-                binding.recycler.scrollToPosition(i);
+                RecyclerView.LayoutManager manager = binding.recycler.getLayoutManager();
+                if (manager instanceof androidx.recyclerview.widget.LinearLayoutManager) {
+                    int offset = Math.max(0, (binding.recycler.getHeight() - ResUtil.dp2px(64)) / 2);
+                    ((androidx.recyclerview.widget.LinearLayoutManager) manager).scrollToPositionWithOffset(i, offset);
+                } else {
+                    binding.recycler.scrollToPosition(i);
+                }
                 break;
             }
         }

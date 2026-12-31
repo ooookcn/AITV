@@ -123,6 +123,7 @@ public class LiveConfig extends BaseConfig {
             initLive(config, new JsonObject());
             return;
         }
+        if (VodConfig.isRuntimeMarker(config.getUrl())) return;
         String json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
         if (Json.isObj(json)) checkJson(config, Json.parse(json).getAsJsonObject());
         else parseText(config, json);

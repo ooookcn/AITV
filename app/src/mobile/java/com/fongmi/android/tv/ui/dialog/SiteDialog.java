@@ -134,7 +134,10 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
             if (position < 0) return;
             RecyclerView.LayoutManager manager = binding.recycler.getLayoutManager();
             if (manager instanceof GridLayoutManager) position -= position % ((GridLayoutManager) manager).getSpanCount();
-            if (manager instanceof LinearLayoutManager) ((LinearLayoutManager) manager).scrollToPositionWithOffset(position, 0);
+            if (manager instanceof LinearLayoutManager) {
+                int offset = Math.max(0, (binding.recycler.getHeight() - ResUtil.dp2px(64)) / 2);
+                ((LinearLayoutManager) manager).scrollToPositionWithOffset(position, offset);
+            }
         });
     }
 

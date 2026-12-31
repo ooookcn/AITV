@@ -133,12 +133,13 @@
     <string name="api_mgr_local">本地导入</string>
     <string name="api_mgr_name_hint">自定义接口名</string>
     <string name="api_mgr_name_default">接口: %1$d</string>
-    <string name="api_mgr_url_hint">地址 例: https://… 或 .py 脚本</string>
+    <string name="api_mgr_url_hint">地址 例: https://… 或 .py / .js / .js.md5</string>
     <string name="api_mgr_use">使用此源</string>
-    <string name="api_mgr_batch_py">批量导入PY</string>
+    <string name="api_mgr_batch_py">批量导入PY/JS</string>
     <string name="api_mgr_local_py">本地PY源</string>
-    <string name="api_mgr_py_imported">已导入 %1$d 个PY源</string>
-    <string name="api_mgr_py_none">文件夹内未找到 .py 脚本</string>
+    <string name="api_mgr_local_js">本地JS源</string>
+    <string name="api_mgr_py_imported">已导入 %1$d 个PY/JS源</string>
+    <string name="api_mgr_py_none">文件夹内未找到 .py / .js 脚本</string>
     <string name="api_mgr_cancel">取消</string>
     <string name="api_mgr_confirm">添加</string>
     <string name="api_mgr_empty">暂无接口，点击右上角 + 添加</string>
@@ -148,6 +149,7 @@
     <string name="api_mgr_section_empty">暂无接口，点击右侧 + 添加</string>
     <string name="api_picker_title">切换接口</string>
     <string name="api_picker_empty">暂无接口，点击下方按钮添加</string>
+    <string name="api_picker_current">当前使用</string>
     <string name="site_dialog_title">选择站点</string>
 
     <!-- Banner -->

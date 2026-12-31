@@ -92,7 +92,10 @@ public class LocalPy {
         return raws.size();
     }
 
-    /** Rebuild the runtime config json, resolving file:// apis to local server urls. */
+    /**
+     * Rebuild the runtime config json. Local file:// apis are kept as-is and read
+     * directly by Chaquopy Loader, avoiding loopback HTTP on real phones.
+     */
     public static JsonObject buildRuntime(Config config) {
         JsonObject root = config == null ? emptyRoot() : parse(config.getJson());
         JsonArray sites = root.getAsJsonArray("sites");
@@ -101,6 +104,7 @@ public class LocalPy {
             JsonObject site = element.getAsJsonObject();
             if (!site.has("api")) continue;
             String raw = site.get("api").getAsString();
+            if ("file".equalsIgnoreCase(UrlUtil.scheme(raw)) || raw.startsWith("/")) continue;
             site.addProperty("api", UrlUtil.convert(raw));
         }
         return root;

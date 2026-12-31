@@ -17,19 +17,15 @@ def buildTime = fastRelease ? "fast-${buildTimestamp}" : buildTimestamp
 def releaseTag = (System.getenv('WEBHTV_RELEASE_TAG') ?: '').replace('\\', '\\\\').replace('"', '\\"')
 def apkSuffix = (System.getenv('WEBHTV_APK_SUFFIX') ?: '').replaceAll('[^A-Za-z0-9._-]', '')
 // 版本规则：X.Y.Z，Y/Z ∈ [0, 9]，versionCode = X×100 + Y×10 + Z
-def appVersionName = "2.0.6"
-def appVersionCode = 206
+def appVersionName = "4.0.0"
+def appVersionCode = 400
 // 每次发版更新此说明，构建时自动生成「更新说明{版本号}.md」到输出目录
-def appChangeLog = """1. TV版 筛选 chip 默认态改为方案1：亮紫描边2px + 深紫底 + 纯白字，聚焦/选中态保持方案A（亮紫发光+青蓝渐变）
-2. TV版 影视分类页滚动卡住/回弹彻底修复：CustomVerticalGridView 接管手势与鼠标滚轮，按行移动选中项滚动（leanback 自身钳制在首尾），越界即停，不再出现滑出空白后回弹
-3. TV版 筛选弹窗过长修复：窗口撑满屏幕82%高度、ScrollView weight=1、底部三个按钮固定在弹窗底部
-4. TV版 影视分类页手机端上划回弹修复（第一次尝试）：根布局/SwipeRefreshLayout/VerticalGridView 全部禁 overscroll + SwipeRefreshLayout 禁用 nestedScrolling
-5. TV版 筛选弹窗 chip 聚焦高亮修复
-6. TV版 筛选弹窗修复：点击只刷新当前 row（不再重建整个弹窗）
-7. TV版 筛选功能修复（Class Parcel filters 序列化 + type 4 filter=true + distributeFilters）
-8. TV版首页顶部 tab 统一 pill 高度和样式
-9. TV版鼠标悬停影视分类后顶部功能按钮点击失效 bug 修复"""
-def appOutputRoot = (project.findProperty('aitvOutRoot') ?: 'I:/AITV').toString()
+def appChangeLog = """1. 手机版与 TV 版彻底移除「实验室」入口、实验室页面及全部子选项、tab、资源与设置项，不再有实验室相关界面
+2. 彻底移除 APK 内打包的 php / python / nodejs 运行环境压缩包（约 109 MB），安装包体积大幅减小；猫源 Node.js 改为内置无界面按需恢复（优先本地 /storage/emulated/0/AITV/EnvFiles/nodejs.zip，否则默认在线分片清单 SHA256 校验）
+3. 切换接口与选择站点弹窗打开时自动定位到当前使用的源/站点并高亮显示（蓝色描边卡片 + 「当前使用」标签），PY 本地源同样适用
+4. Python 源继续由 Chaquopy 提供脚本执行能力，网上 .py 源免改直接导入、本地 .py 直接读取显示；此项为点播脚本运行库，非实验室静态 Python 包
+5. 保留 JS / drpy2 规则与在线 JX 站点支持、取页面与解析宿主函数，以及猫源解析与自愈"""
+def appOutputRoot = (project.findProperty('aitvOutRoot') ?: 'I:/YM/CP/AITV').toString()
 
 android {
     namespace = 'com.fongmi.android.tv'
@@ -160,7 +156,7 @@ tasks.register('copyReleaseApks') {
             logger.lifecycle("AITV output root '${appOutputRoot}' does not exist, skip copying APKs")
             return
         }
-        def out = new File(root, appVersionName)
+        def out = new File(root, "AITV" + appVersionName)
         out.mkdirs()
         def apkDir = layout.buildDirectory.dir('outputs/apk').get().asFile
         def apks = fileTree(dir: apkDir, includes: ['**/release/*.apk'])

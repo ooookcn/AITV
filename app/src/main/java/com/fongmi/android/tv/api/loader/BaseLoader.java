@@ -72,7 +72,8 @@ public class BaseLoader {
     }
 
     public Spider getSpider(String key, String api, String ext, String jar) {
-        if (isPy(api)) return getPyLoader().getSpider(key, api, ext);
+        if (CatHttpSpider.isCatHttp(api)) return new CatHttpSpider(api);
+        else if (isPy(api)) return getPyLoader().getSpider(key, api, ext);
         else if (isJs(api)) return getJsLoader().getSpider(key, api, ext, jar);
         else if (isCsp(api)) return jarLoader.getSpider(key, api, ext, jar);
         else return new SpiderNull();

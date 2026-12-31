@@ -14,6 +14,7 @@ import com.fongmi.android.tv.impl.DanmakuListener;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.DanmakuApiDialog;
+import com.fongmi.android.tv.ui.theme.SettingCatStyle;
 
 public class SettingDanmakuFragment extends BaseFragment implements DanmakuListener {
 
@@ -38,6 +39,7 @@ public class SettingDanmakuFragment extends BaseFragment implements DanmakuListe
 
     @Override
     protected void initView() {
+        SettingCatStyle.apply(mBinding.getRoot());
         mBinding.danmakuApiText.setText(getApiStatus());
         mBinding.danmakuAutoText.setText(getSwitch(DanmakuSetting.isAuto()));
         mBinding.danmakuLoadText.setText(getSwitch(DanmakuSetting.isLoad()));

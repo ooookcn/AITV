@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- AITV 设置子页：实验室、去广告、TMDB、AI服务、主题样式 -->
+<!-- AITV 设置子页：去广告、TMDB、AI服务、主题样式 -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -13,45 +13,11 @@
         android:padding="24dp"
         tools:ignore="AndroidTodo">
 
-        <!-- 实验室 -->
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/lab"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/selector_item"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:orientation="horizontal">
-
-            <com.google.android.material.textview.MaterialTextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="16dp"
-                android:layout_weight="0.3"
-                android:text="@string/setting_lab"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/labText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="0.7"
-                android:ellipsize="middle"
-                android:gravity="end"
-                android:singleLine="true"
-                android:textColor="@color/white"
-                android:textSize="18sp"
-                tools:text="工具市场" />
-
-        </androidx.appcompat.widget.LinearLayoutCompat>
-
         <!-- 去广告 -->
         <androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/adblock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
             android:background="@drawable/selector_item"
             android:focusable="true"
             android:focusableInTouchMode="true"

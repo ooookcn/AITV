@@ -173,6 +173,8 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         holder.binding.text.setFocusable(on);
         holder.binding.text.setSelected(selected);
         holder.binding.text.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        holder.binding.text.setBackgroundTintList(ColorStateList.valueOf(selected ? 0x442EBDFF : 0x33000000));
+        holder.binding.text.setStrokeColor(ColorStateList.valueOf(selected ? 0xFF2EBDFF : 0x60FFFFFF));
         holder.binding.text.setAlpha(block && blocked ? 0.55f : 1.0f);
         holder.binding.text.setPaddingRelative(ResUtil.dp2px(22), holder.binding.text.getPaddingTop(), ResUtil.dp2px(actions ? 56 : 22), holder.binding.text.getPaddingBottom());
         holder.binding.health.setAlpha(block && blocked ? 0.55f : 1.0f);

@@ -12,6 +12,7 @@ import com.fongmi.android.tv.databinding.ActivitySettingAdBinding;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.AdBlockDialog;
+import com.fongmi.android.tv.ui.theme.SettingCatStyle;
 import com.fongmi.android.tv.utils.Notify;
 
 public class SettingAdActivity extends BaseActivity {
@@ -29,6 +30,7 @@ public class SettingAdActivity extends BaseActivity {
 
     @Override
     protected void initView(Bundle savedInstanceState) {
+        SettingCatStyle.apply(mBinding.getRoot());
         mBinding.toolbar.setNavigationOnClickListener(v -> finish());
         setText();
     }

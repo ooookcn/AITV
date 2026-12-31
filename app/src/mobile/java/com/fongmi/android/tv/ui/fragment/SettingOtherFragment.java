@@ -20,6 +20,7 @@ import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.BackupProgressDialog;
 import com.fongmi.android.tv.ui.dialog.ChoiceDialog;
 import com.fongmi.android.tv.ui.dialog.RestoreDialog;
+import com.fongmi.android.tv.ui.theme.SettingCatStyle;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
@@ -62,6 +63,7 @@ public class SettingOtherFragment extends BaseFragment {
 
     @Override
     protected void initView() {
+        SettingCatStyle.apply(mBinding.getRoot());
         setOtherText();
         setCacheText();
     }

@@ -133,12 +133,13 @@
     <string name="api_mgr_local">Import local</string>
     <string name="api_mgr_name_hint">Custom API name</string>
     <string name="api_mgr_name_default">API: %1$d</string>
-    <string name="api_mgr_url_hint">Address e.g. https://… or .py script</string>
+    <string name="api_mgr_url_hint">Address e.g. https://… or .py / .js / .js.md5</string>
     <string name="api_mgr_use">Use this source</string>
-    <string name="api_mgr_batch_py">Import .PY</string>
+    <string name="api_mgr_batch_py">Import .PY / .JS</string>
     <string name="api_mgr_local_py">Local PY Sources</string>
-    <string name="api_mgr_py_imported">Imported %1$d .py source(s)</string>
-    <string name="api_mgr_py_none">No .py script found in this folder</string>
+    <string name="api_mgr_local_js">Local JS Sources</string>
+    <string name="api_mgr_py_imported">Imported %1$d .py/.js source(s)</string>
+    <string name="api_mgr_py_none">No .py / .js script found in this folder</string>
     <string name="api_mgr_cancel">Cancel</string>
     <string name="api_mgr_confirm">Add</string>
     <string name="api_mgr_empty">No API yet, tap + to add one</string>
@@ -148,6 +149,7 @@
     <string name="api_mgr_section_empty">No API yet, tap + on the right to add</string>
     <string name="api_picker_title">Switch API</string>
     <string name="api_picker_empty">No API yet</string>
+    <string name="api_picker_current">Current</string>
     <string name="site_dialog_title">Select site</string>
 
     <!-- Desktop -->

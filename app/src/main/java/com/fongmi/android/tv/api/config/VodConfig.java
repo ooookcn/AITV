@@ -95,6 +95,7 @@ public class VodConfig extends BaseConfig {
         rules = null;
         parses = null;
         WebHomeExtensionRegistry.get().setGlobalSources(null, "");
+        CatMd5.clear();
         BaseLoader.get().clear();
         RuleConfig.get().invalidate();
         return this;
@@ -127,6 +128,18 @@ public class VodConfig extends BaseConfig {
             checkJson(config, buildPyConfig(url));
             return;
         }
+        if (LocalJs.isMarker(url)) {
+            checkJson(config, LocalJs.buildRuntime(config));
+            return;
+        }
+        if (LocalJs.isJsUrl(url)) {
+            checkJson(config, buildJsConfig(url));
+            return;
+        }
+        if (CatMd5.isMd5Url(url)) {
+            checkJson(config, CatMd5.buildRuntime(config));
+            return;
+        }
         String converted = UrlUtil.convert(url);
         String json = Decoder.getJson(converted, TAG);
         checkJson(config, Json.parse(json).getAsJsonObject());
@@ -141,10 +154,32 @@ public class VodConfig extends BaseConfig {
      */
     private static JsonObject buildPyConfig(String url) {
         String source = UrlUtil.scheme(url).isEmpty() ? "file://" + url.trim() : url.trim();
-        String api = UrlUtil.convert(source);
+        String api = "file".equalsIgnoreCase(UrlUtil.scheme(source)) ? source : UrlUtil.convert(source);
         JsonObject site = new JsonObject();
         site.addProperty("key", "py_" + Util.md5(api));
         site.addProperty("name", LocalPy.siteName(source));
+        site.addProperty("type", 3);
+        site.addProperty("api", api);
+        site.addProperty("searchable", 1);
+        site.addProperty("quickSearch", 1);
+        JsonArray sites = new JsonArray();
+        sites.add(site);
+        JsonObject object = new JsonObject();
+        object.add("sites", sites);
+        return object;
+    }
+
+    /**
+     * A single .js / drpy spider script url is wrapped into a one-site config so
+     * the built-in QuickJS JsLoader can execute it. Batch imports use
+     * {@link LocalJs} (本地JS源).
+     */
+    private static JsonObject buildJsConfig(String url) {
+        String source = UrlUtil.scheme(url).isEmpty() ? "file://" + url.trim() : url.trim();
+        String api = "file".equalsIgnoreCase(UrlUtil.scheme(source)) ? source : UrlUtil.convert(source);
+        JsonObject site = new JsonObject();
+        site.addProperty("key", "js_" + Util.md5(api));
+        site.addProperty("name", LocalJs.siteName(source));
         site.addProperty("type", 3);
         site.addProperty("api", api);
         site.addProperty("searchable", 1);
@@ -169,6 +204,13 @@ public class VodConfig extends BaseConfig {
     @Override
     protected void onLoadSuccess() {
         CspWarmup.schedule("vod-config-loaded");
+    }
+
+    static boolean isRuntimeMarker(String url) {
+        if (url == null) return false;
+        String value = url.trim();
+        return LocalPy.isMarker(value) || LocalJs.isMarker(value) || CatMd5.isMd5Url(value)
+                || "file".equalsIgnoreCase(UrlUtil.scheme(value));
     }
 
     private void checkJson(Config config, JsonObject object) throws Throwable {
@@ -215,6 +257,7 @@ public class VodConfig extends BaseConfig {
 
     private void initLive(Config config, JsonObject object) {
         if (Json.isEmpty(object, "lives")) return;
+        if (isRuntimeMarker(config.getUrl())) return;
         Config temp = Config.find(config, LIVE).save();
         boolean sync = LiveConfig.get().needSync(config.getUrl());
         if (sync) LiveConfig.get().config(temp.update()).parse(object);

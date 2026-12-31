@@ -19,6 +19,7 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.config.LocalJs;
 import com.fongmi.android.tv.api.config.LocalPy;
 import com.fongmi.android.tv.databinding.DialogApiAddBinding;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
@@ -174,8 +175,9 @@ public class ApiAddDialog extends BaseAlertDialog {
         Notify.progress(requireActivity());
         Task.submit(() -> {
             try {
-                int count = LocalPy.importTree(App.get(), uri);
-                App.post(() -> finishImport(count, useSource));
+                int py = LocalPy.importTree(App.get(), uri);
+                int js = LocalJs.importTree(App.get(), uri);
+                App.post(() -> finishImport(py, js, useSource));
             } catch (Throwable e) {
                 e.printStackTrace();
                 App.post(() -> {
@@ -186,13 +188,15 @@ public class ApiAddDialog extends BaseAlertDialog {
         });
     }
 
-    private void finishImport(int count, boolean useSource) {
+    private void finishImport(int py, int js, boolean useSource) {
         Notify.dismiss();
+        if (!isAdded() || getActivity() == null) return;
+        int count = py + js;
         if (count <= 0) {
             Notify.show(R.string.api_mgr_py_none);
         } else {
             Notify.show(getString(R.string.api_mgr_py_imported, count));
-            if (callback != null) callback.onImportPy(count, useSource);
+            if (callback != null) callback.onImportScripts(py, js, useSource);
             dismiss();
         }
     }
@@ -202,6 +206,10 @@ public class ApiAddDialog extends BaseAlertDialog {
         void onAddApi(String name, String url, boolean useSource);
 
         default void onImportPy(int count, boolean useSource) {
+        }
+
+        default void onImportScripts(int py, int js, boolean useSource) {
+            onImportPy(py + js, useSource);
         }
     }
 }

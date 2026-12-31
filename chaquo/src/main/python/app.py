@@ -1,35 +1,43 @@
 import os
-import requests
-from importlib.machinery import SourceFileLoader
+import sys
 import json
+from importlib.machinery import SourceFileLoader
 
 
 def spider(cache, api, file_name=None):
-    name = file_name or os.path.basename(api)
-    path = cache + '/' + name
+    name = file_name or 'spider.py'
+    os.makedirs(cache, exist_ok=True)
+    path = os.path.join(cache, name)
     download(path, api)
-    name = name.split('.')[0]
-    return SourceFileLoader(name, path).load_module().Spider()
+    if cache not in sys.path:
+        sys.path.insert(0, cache)
+    return SourceFileLoader(name.split('.')[0], path).load_module().Spider()
 
 
 def download(path, api):
-    if api.startswith('http'):
-        writeFile(path, redirect(api).content)
+    if api.startswith('http://') or api.startswith('https://'):
+        writeFile(path, fetchBytes(api))
+    elif api.startswith('file://'):
+        with open(api[7:], 'rb') as f:
+            writeFile(path, f.read())
     else:
         writeFile(path, str.encode(api))
+
+
+def fetchBytes(url):
+    try:
+        import requests
+        return requests.get(url, timeout=15, verify=False, allow_redirects=True).content
+    except ImportError:
+        import ssl
+        import urllib.request
+        ctx = ssl._create_unverified_context()
+        return urllib.request.urlopen(url, context=ctx, timeout=15).read()
 
 
 def writeFile(path, content):
     with open(path, 'wb') as f:
         f.write(content)
-
-
-def redirect(url):
-    rsp = requests.get(url, allow_redirects=False, verify=False)
-    if 'Location' in rsp.headers:
-        return redirect(rsp.headers['Location'])
-    else:
-        return rsp
 
 
 def str2json(content):

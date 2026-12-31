@@ -32,6 +32,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Product;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.LiveConfig;
+import com.fongmi.android.tv.api.config.LocalJs;
 import com.fongmi.android.tv.api.config.LocalPy;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
@@ -145,7 +146,7 @@ public class HomeActivity extends BaseActivity implements SiteListener, VodPrese
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         setTheme(R.style.Theme_App);
-        // 注册 PY 批量导入 launcher（OpenDocumentTree）
+        // 注册 PY/JS 批量导入 launcher（OpenDocumentTree）
         mPyTreeLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), this::onPyTreeSelected);
         super.onCreate(savedInstanceState); // getBinding() 返回 null → BaseActivity 不会 setContentView
         // 根据首页样式 key 动态选择布局
@@ -187,14 +188,16 @@ public class HomeActivity extends BaseActivity implements SiteListener, VodPrese
         com.fongmi.android.tv.utils.Notify.progress(this);
         com.fongmi.android.tv.utils.Task.submit(() -> {
             try {
-                int count = LocalPy.importTree(this, treeUri);
+                int py = LocalPy.importTree(this, treeUri);
+                int js = LocalJs.importTree(this, treeUri);
+                int count = py + js;
                 App.post(() -> {
                     com.fongmi.android.tv.utils.Notify.dismiss();
                     if (count > 0) {
-                        com.fongmi.android.tv.utils.Notify.show("导入 " + count + " 个 PY 脚本");
+                        com.fongmi.android.tv.utils.Notify.show("导入 " + count + " 个 PY/JS 脚本");
                         showDialog();
                     } else {
-                        com.fongmi.android.tv.utils.Notify.show("未找到 .py 文件");
+                        com.fongmi.android.tv.utils.Notify.show("未找到 .py / .js 文件");
                     }
                 });
             } catch (Throwable e) {

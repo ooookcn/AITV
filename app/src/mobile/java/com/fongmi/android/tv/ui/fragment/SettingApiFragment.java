@@ -14,8 +14,11 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.viewbinding.ViewBinding;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.config.CatMd5;
 import com.fongmi.android.tv.api.config.LiveConfig;
+import com.fongmi.android.tv.api.config.LocalJs;
 import com.fongmi.android.tv.api.config.LocalPy;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
@@ -38,6 +41,7 @@ import com.fongmi.android.tv.ui.dialog.CustomCspDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.LiveDialog;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
+import com.fongmi.android.tv.ui.theme.SettingCatStyle;
 import com.fongmi.android.tv.ui.theme.Skin;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
@@ -74,6 +78,7 @@ public class SettingApiFragment extends BaseFragment implements ConfigListener, 
         setCustomCspText();
         renderSources(0);
         renderSources(1);
+        SettingCatStyle.apply(mBinding.getRoot(), SettingCatStyle.ACCENT_BLUE);
     }
 
     @Override
@@ -102,18 +107,42 @@ public class SettingApiFragment extends BaseFragment implements ConfigListener, 
             }
 
             @Override
-            public void onImportPy(int count, boolean use) {
+            public void onImportScripts(int py, int js, boolean use) {
                 renderSources(0);
-                Config config = LocalPy.get();
-                if (use && count > 0 && config != null) useApiConfig(0, config);
+                if (!use || py + js <= 0) return;
+                boolean preferJs = js > 0 && (py == 0 || js >= py);
+                Config config = preferJs ? LocalJs.get() : LocalPy.get();
+                if (config != null) useApiConfig(0, config);
             }
         }).show(requireActivity());
     }
 
     private void saveApiConfig(int type, String name, String url, boolean useSource) {
+        if (type == 0 && CatMd5.isMd5Url(url)) {
+            Notify.progress(getActivity() != null ? getActivity() : App.get());
+            com.fongmi.android.tv.utils.Task.submit(() -> {
+                try {
+                    Config config = CatMd5.add(url, name);
+                    App.post(() -> {
+                        Notify.dismiss();
+                        if (!isAdded()) return;
+                        if (useSource) useApiConfig(type, config);
+                        else renderSources(type);
+                    });
+                } catch (Throwable e) {
+                    App.post(() -> {
+                        Notify.dismiss();
+                        Notify.show(e.getMessage());
+                    });
+                }
+            });
+            return;
+        }
         Config config;
         if (type == 0 && LocalPy.isPyUrl(url)) {
             config = LocalPy.add(url);
+        } else if (type == 0 && LocalJs.isJsUrl(url)) {
+            config = LocalJs.add(url);
         } else {
             Config exists = AppDatabase.get().getConfigDao().find(url, type);
             if (exists != null) {
@@ -127,6 +156,7 @@ public class SettingApiFragment extends BaseFragment implements ConfigListener, 
     }
 
     private void useApiConfig(int type, Config config) {
+        if (!isAdded()) return;
         if (config == null || TextUtils.isEmpty(config.getUrl())) return;
         if (config.getUrl().startsWith("file")) {
             PermissionUtil.requestFile(this, granted -> {
@@ -138,22 +168,24 @@ public class SettingApiFragment extends BaseFragment implements ConfigListener, 
     }
 
     private void loadApiConfig(int type, Config config) {
+        if (!isAdded()) return;
         config.update();
         Callback callback = new Callback() {
             @Override
             public void start() {
-                Notify.progress(requireActivity());
+                if (isAdded() && getActivity() != null) Notify.progress(getActivity());
             }
 
             @Override
             public void success() {
                 Notify.dismiss();
-                refreshUrlText();
+                if (isAdded()) refreshUrlText();
             }
 
             @Override
             public void error(String msg) {
                 Notify.dismiss();
+                if (!isAdded()) return;
                 Notify.show(msg);
                 refreshUrlText();
             }
@@ -176,7 +208,7 @@ public class SettingApiFragment extends BaseFragment implements ConfigListener, 
         String current = type == 0 ? VodConfig.getUrl() : LiveConfig.getUrl();
         container.removeAllViews();
         empty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
-        int accent = Skin.get().accent;
+        int accent = SettingCatStyle.ACCENT_BLUE;
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (int i = 0; i < list.size(); i++) {
             Config config = list.get(i);
@@ -190,6 +222,7 @@ public class SettingApiFragment extends BaseFragment implements ConfigListener, 
             item.url.setTextColor(active ? 0xCCFFFFFF : 0x99FFFFFF);
             item.dot.setBackground(dotDrawable(accent, active));
             item.getRoot().setBackground(itemBackground(accent, active));
+            item.getRoot().setTag(R.id.cat_style_tag, Boolean.TRUE);
             item.getRoot().setOnClickListener(v -> {
                 if (!TextUtils.equals(config.getUrl(), type == 0 ? VodConfig.getUrl() : LiveConfig.getUrl())) {
                     useApiConfig(type, config);
@@ -262,7 +295,7 @@ public class SettingApiFragment extends BaseFragment implements ConfigListener, 
         return new Callback() {
             @Override
             public void start() {
-                Notify.progress(requireActivity());
+                if (isAdded() && getActivity() != null) Notify.progress(getActivity());
             }
 
             @Override
@@ -273,7 +306,7 @@ public class SettingApiFragment extends BaseFragment implements ConfigListener, 
             @Override
             public void error(String msg) {
                 Notify.dismiss();
-                Notify.show(msg);
+                if (isAdded()) Notify.show(msg);
             }
         };
     }

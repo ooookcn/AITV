@@ -1150,7 +1150,7 @@
     <string name="setting_show">显示</string>
     <string name="setting_hide">隐藏</string>
     <string name="dialog_select_title">选择章节</string>
-    <string name="dialog_config_hint">请输入配置…</string>
+    <string name="dialog_config_hint">请输入配置… (.json / .py / .js / .js.md5)</string>
     <string name="dialog_config_name">请输入名称…</string>
     <string name="dialog_config_url">请输入地址…</string>
 
@@ -1589,4 +1589,5 @@
     <string name="setting_theme_skin">主题皮肤</string>
     <string name="setting_theme_beautify">主题美化</string>
     <string name="api_mgr_local_py">本地PY源</string>
+    <string name="api_mgr_local_js">本地JS源</string>
 </resources>

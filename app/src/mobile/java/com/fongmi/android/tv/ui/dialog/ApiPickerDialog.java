@@ -18,6 +18,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.config.CatMd5;
+import com.fongmi.android.tv.api.config.LocalJs;
 import com.fongmi.android.tv.api.config.LocalPy;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
@@ -44,6 +46,7 @@ public class ApiPickerDialog extends BaseAlertDialog {
     }
 
     public void show(Fragment fragment) {
+        if (fragment == null || !fragment.isAdded()) return;
         show(fragment.getChildFragmentManager(), null);
     }
 
@@ -54,12 +57,14 @@ public class ApiPickerDialog extends BaseAlertDialog {
 
     @Override
     protected MaterialAlertDialogBuilder getBuilder() {
-        return new MaterialAlertDialogBuilder(requireActivity(), R.style.ThemeOverlay_WebHTV_LightDialog).setView(getBinding().getRoot());
+        android.content.Context context = getActivity() != null ? getActivity() : com.fongmi.android.tv.App.get();
+        return new MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_WebHTV_LightDialog).setView(getBinding().getRoot());
     }
 
     @Override
     protected void initView() {
-        binding.recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        android.content.Context context = getActivity() != null ? getActivity() : com.fongmi.android.tv.App.get();
+        binding.recycler.setLayoutManager(new LinearLayoutManager(context));
         binding.recycler.setAdapter(mAdapter = new PickerAdapter());
         loadItems();
     }
@@ -78,7 +83,33 @@ public class ApiPickerDialog extends BaseAlertDialog {
             boolean empty = mItems.isEmpty();
             binding.empty.setVisibility(empty ? View.VISIBLE : View.GONE);
             binding.recycler.setVisibility(empty ? View.GONE : View.VISIBLE);
+            scrollToCurrent();
         }
+    }
+
+    /** 打开选源弹窗时定位到当前正在使用的接口，确保它可见并处于列表视野内。 */
+    private void scrollToCurrent() {
+        if (binding == null || binding.recycler.getLayoutManager() == null) return;
+        String current = getCurrentUrl();
+        int index = -1;
+        for (int i = 0; i < mItems.size(); i++) {
+            if (TextUtils.equals(mItems.get(i).getUrl(), current)) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) return;
+        final int target = index;
+        binding.recycler.post(() -> {
+            if (binding == null || binding.recycler.getLayoutManager() == null) return;
+            RecyclerView.LayoutManager manager = binding.recycler.getLayoutManager();
+            int offset = Math.max(0, (binding.recycler.getHeight() - ResUtil.dp2px(84)) / 2);
+            if (manager instanceof LinearLayoutManager) {
+                ((LinearLayoutManager) manager).scrollToPositionWithOffset(target, offset);
+            } else {
+                manager.scrollToPosition(target);
+            }
+        });
     }
 
     private String getCurrentUrl() {
@@ -86,13 +117,36 @@ public class ApiPickerDialog extends BaseAlertDialog {
     }
 
     private void showAdd() {
+        if (!isAdded() || getActivity() == null) return;
         String name = getString(R.string.api_mgr_name_default, mItems.size() + 1);
         ApiAddDialog.create().params(name, "", true).callback(new ApiAddDialog.Callback() {
             @Override
             public void onAddApi(String n, String u, boolean use) {
+                if (CatMd5.isMd5Url(u)) {
+                    showLoading();
+                    com.fongmi.android.tv.utils.Task.submit(() -> {
+                        try {
+                            Config config = CatMd5.add(u, n);
+                            com.fongmi.android.tv.App.post(() -> {
+                                Notify.dismiss();
+                                if (!isAdded()) return;
+                                if (use) useConfig(config);
+                                else loadItems();
+                            });
+                        } catch (Throwable e) {
+                            com.fongmi.android.tv.App.post(() -> {
+                                Notify.dismiss();
+                                Notify.show(e.getMessage());
+                            });
+                        }
+                    });
+                    return;
+                }
                 Config config;
                 if (LocalPy.isPyUrl(u)) {
                     config = LocalPy.add(u);
+                } else if (LocalJs.isJsUrl(u)) {
+                    config = LocalJs.add(u);
                 } else {
                     Config exists = AppDatabase.get().getConfigDao().find(u, 0);
                     config = exists != null ? exists.type(0).name(n).save() : Config.create(0, u, n);
@@ -102,18 +156,26 @@ public class ApiPickerDialog extends BaseAlertDialog {
             }
 
             @Override
-            public void onImportPy(int count, boolean use) {
+            public void onImportScripts(int py, int js, boolean use) {
                 loadItems();
-                Config config = LocalPy.get();
-                if (use && count > 0 && config != null) useConfig(config);
+                if (!use || py + js <= 0) return;
+                boolean preferJs = js > 0 && (py == 0 || js >= py);
+                Config config = preferJs ? LocalJs.get() : LocalPy.get();
+                if (config != null) useConfig(config);
             }
-        }).show(requireActivity());
+        }).show(getActivity());
+    }
+
+    private void showLoading() {
+        if (!isAdded() || getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) return;
+        Notify.progress(getActivity());
     }
 
     private void useConfig(Config config) {
+        if (!isAdded() || getActivity() == null) return;
         if (config == null || TextUtils.isEmpty(config.getUrl())) return;
-        if (config.getUrl().startsWith("file")) {
-            PermissionUtil.requestFile(requireActivity(), granted -> {
+        if (config.getUrl().startsWith("file") && getActivity() != null) {
+            PermissionUtil.requestFile(getActivity(), granted -> {
                 if (granted) loadConfig(config);
             });
         } else {
@@ -126,12 +188,13 @@ public class ApiPickerDialog extends BaseAlertDialog {
         VodConfig.load(config, new Callback() {
             @Override
             public void start() {
-                Notify.progress(requireActivity());
+                showLoading();
             }
 
             @Override
             public void success() {
                 Notify.dismiss();
+                if (!isAdded()) return;
                 Notify.show(config.getDesc());
                 dismissAllowingStateLoss();
             }
@@ -140,7 +203,7 @@ public class ApiPickerDialog extends BaseAlertDialog {
             public void error(String msg) {
                 Notify.dismiss();
                 Notify.show(msg);
-                loadItems();
+                if (isAdded()) loadItems();
             }
         });
     }
@@ -148,10 +211,11 @@ public class ApiPickerDialog extends BaseAlertDialog {
     @Override
     public void onStart() {
         super.onStart();
+        if (!isAdded() || getActivity() == null) return;
         if (getDialog() == null || getDialog().getWindow() == null) return;
         Window window = getDialog().getWindow();
         WindowManager.LayoutParams params = window.getAttributes();
-        int width = Math.min(Math.round(ResUtil.getScreenWidth(requireContext()) * 0.9f), ResUtil.dp2px(520));
+        int width = Math.min(Math.round(ResUtil.getScreenWidth(getActivity()) * 0.9f), ResUtil.dp2px(520));
         params.width = Math.max(width, ResUtil.dp2px(300));
         params.height = WindowManager.LayoutParams.WRAP_CONTENT;
         params.gravity = Gravity.CENTER;
@@ -160,6 +224,7 @@ public class ApiPickerDialog extends BaseAlertDialog {
         window.getDecorView().setPadding(0, 0, 0, 0);
         window.setAttributes(params);
         window.setLayout(params.width, WindowManager.LayoutParams.WRAP_CONTENT);
+        scrollToCurrent();
     }
 
     private class PickerAdapter extends RecyclerView.Adapter<PickerAdapter.ViewHolder> {
@@ -178,7 +243,10 @@ public class ApiPickerDialog extends BaseAlertDialog {
             holder.binding.name.setText(name);
             holder.binding.url.setText(item.getUrl());
             holder.binding.radio.setImageResource(selected ? R.drawable.ic_api_check_circle : R.drawable.ic_api_radio);
-            holder.binding.name.setTextColor(selected ? 0xFF2E9C89 : 0xFF202326);
+            holder.binding.radio.setAlpha(selected ? 1f : 0.55f);
+            holder.binding.name.setTextColor(selected ? 0xFF2EBDFF : 0xFF202326);
+            holder.binding.currentTag.setVisibility(selected ? View.VISIBLE : View.GONE);
+            holder.binding.getRoot().setBackgroundResource(selected ? R.drawable.bg_api_item_selected : R.drawable.bg_api_item);
             holder.binding.getRoot().setActivated(selected);
             holder.binding.getRoot().setOnClickListener(v -> {
                 if (selected) dismissAllowingStateLoss();

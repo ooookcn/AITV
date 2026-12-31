@@ -15,19 +15,24 @@ import androidx.core.view.WindowCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.viewbinding.ViewBinding;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.config.CatMd5;
 import com.fongmi.android.tv.api.config.LiveConfig;
+import com.fongmi.android.tv.api.config.LocalJs;
 import com.fongmi.android.tv.api.config.LocalPy;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.databinding.ActivityApiManagerBinding;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.ui.activity.CatWebActivity;
 import com.fongmi.android.tv.ui.adapter.ApiManagerAdapter;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.ApiAddDialog;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
+import com.fongmi.android.tv.utils.Task;
 
 public class ApiManagerActivity extends BaseActivity implements ApiManagerAdapter.OnClickListener {
 
@@ -114,6 +119,7 @@ public class ApiManagerActivity extends BaseActivity implements ApiManagerAdapte
     }
 
     private void loadList() {
+        if (!isAlive() || mAdapter == null) return;
         mAdapter.load(mType, getCurrentUrl());
         mBinding.empty.setVisibility(mAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
     }
@@ -126,7 +132,16 @@ public class ApiManagerActivity extends BaseActivity implements ApiManagerAdapte
         return getString(R.string.api_mgr_name_default, mAdapter.getCount() + 1);
     }
 
+    private boolean isAlive() {
+        return !isFinishing() && !isDestroyed() && mBinding != null;
+    }
+
+    private void showProgress() {
+        if (isAlive()) Notify.progress(this);
+    }
+
     private void showAddDialog(String name, String url) {
+        if (!isAlive()) return;
         ApiAddDialog.create().params(name, url, true, mType == 0).callback(new ApiAddDialog.Callback() {
             @Override
             public void onAddApi(String n, String u, boolean useSource) {
@@ -134,10 +149,12 @@ public class ApiManagerActivity extends BaseActivity implements ApiManagerAdapte
             }
 
             @Override
-            public void onImportPy(int count, boolean useSource) {
+            public void onImportScripts(int py, int js, boolean useSource) {
                 loadList();
-                Config config = LocalPy.get();
-                if (useSource && count > 0 && config != null) useConfig(config);
+                if (!useSource || py + js <= 0) return;
+                boolean preferJs = js > 0 && (py == 0 || js >= py);
+                Config config = preferJs ? LocalJs.get() : LocalPy.get();
+                if (config != null) useConfig(config);
             }
         }).show(this);
     }
@@ -187,9 +204,32 @@ public class ApiManagerActivity extends BaseActivity implements ApiManagerAdapte
     }
 
     private void saveConfig(String name, String url, boolean useSource) {
+        if (mType == 0 && CatMd5.isMd5Url(url)) {
+            showProgress();
+            Task.submit(() -> {
+                try {
+                    Config config = CatMd5.add(url, name);
+                    App.post(() -> {
+                        Notify.dismiss();
+                        if (!isAlive()) return;
+                        if (useSource) useConfig(config);
+                        else loadList();
+                    });
+                } catch (Throwable e) {
+                    e.printStackTrace();
+                    App.post(() -> {
+                        Notify.dismiss();
+                        if (isAlive()) Notify.show(e.getMessage());
+                    });
+                }
+            });
+            return;
+        }
         Config config;
         if (mType == 0 && LocalPy.isPyUrl(url)) {
             config = LocalPy.add(url);
+        } else if (mType == 0 && LocalJs.isJsUrl(url)) {
+            config = LocalJs.add(url);
         } else {
             Config exists = AppDatabase.get().getConfigDao().find(url, mType);
             if (exists != null) {
@@ -212,10 +252,11 @@ public class ApiManagerActivity extends BaseActivity implements ApiManagerAdapte
     }
 
     private void useConfig(Config config) {
+        if (!isAlive()) return;
         if (config == null || TextUtils.isEmpty(config.getUrl())) return;
         if (config.getUrl().startsWith("file")) {
             PermissionUtil.requestFile(this, granted -> {
-                if (granted) loadConfig(config);
+                if (granted && isAlive()) loadConfig(config);
             });
         } else {
             loadConfig(config);
@@ -223,22 +264,25 @@ public class ApiManagerActivity extends BaseActivity implements ApiManagerAdapte
     }
 
     private void loadConfig(Config config) {
+        if (!isAlive()) return;
         config.update();
         Callback callback = new Callback() {
             @Override
             public void start() {
-                Notify.progress(ApiManagerActivity.this);
+                showProgress();
             }
 
             @Override
             public void success() {
                 Notify.dismiss();
+                if (!isAlive()) return;
                 loadList();
             }
 
             @Override
             public void error(String msg) {
                 Notify.dismiss();
+                if (!isAlive()) return;
                 Notify.show(msg);
                 loadList();
             }
@@ -251,5 +295,34 @@ public class ApiManagerActivity extends BaseActivity implements ApiManagerAdapte
     public void onDelete(Config item) {
         mAdapter.remove(item);
         loadList();
+    }
+
+    @Override
+    public void onConfig(Config item) {
+        if (!isAlive() || item == null) return;
+        String home = CatMd5.homePageUrl(item.getUrl());
+        if (home != null) {
+            CatWebActivity.start(this, home);
+            return;
+        }
+        showProgress();
+        Task.submit(() -> {
+            try {
+                CatMd5.buildRuntime(item);
+                String url = CatMd5.homePageUrl(item.getUrl());
+                App.post(() -> {
+                    Notify.dismiss();
+                    if (!isAlive()) return;
+                    if (url == null) Notify.show("猫源配置服务未就绪，请先选中该接口并等待加载完成");
+                    else CatWebActivity.start(this, url);
+                });
+            } catch (Throwable e) {
+                e.printStackTrace();
+                App.post(() -> {
+                    Notify.dismiss();
+                    if (isAlive()) Notify.show(e.getMessage());
+                });
+            }
+        });
     }
 }

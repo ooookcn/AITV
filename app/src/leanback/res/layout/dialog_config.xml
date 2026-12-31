@@ -127,7 +127,7 @@
                     android:paddingStart="6dp"
                     android:paddingEnd="6dp"
                     android:singleLine="true"
-                    android:text="批量PY源"
+                    android:text="批量PY/JS源"
                     android:textAllCaps="false"
                     android:textColor="#A5F3FC"
                     android:textSize="14sp" />

@@ -108,6 +108,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
         DanmakuSearchListFocusFixer.start();
         registerActivityLifecycleCallbacks(this);
         post(this::startBackgroundServices, 1200);
+        // 4.0.0 起不再随 APK 内置 php/python/nodejs：Python 源走 Chaquopy，猫源按需在线下载或本地导入 nodejs
         // 启动时自动清理缓存
         Task.execute(() -> Path.clear(Path.cache()));
     }

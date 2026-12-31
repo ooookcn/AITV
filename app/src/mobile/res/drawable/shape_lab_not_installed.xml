@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 未安装徽章 -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="#b3ff9800" />
-    <corners android:topRightRadius="12dp" android:bottomLeftRadius="12dp" />
-</shape>

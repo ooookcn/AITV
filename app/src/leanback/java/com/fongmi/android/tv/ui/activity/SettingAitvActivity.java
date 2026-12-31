@@ -34,19 +34,18 @@ public class SettingAitvActivity extends BaseActivity {
     @Override
     protected void initView(Bundle savedInstanceState) {
         applySkin();
-        mBinding.lab.requestFocus();
+        mBinding.homeStyle.requestFocus();
         setText();
     }
 
     private void applySkin() {
         TvSkin skin = TvSkin.get();
-        View[] rows = {mBinding.homeStyle, mBinding.lab, mBinding.adblock, mBinding.tmdb, mBinding.aiService, mBinding.theme};
+        View[] rows = {mBinding.homeStyle, mBinding.adblock, mBinding.tmdb, mBinding.aiService, mBinding.theme};
         for (View v : rows) v.setBackground(skin.rowBackground());
     }
 
     private void setText() {
         mBinding.homeStyleText.setText(getStyleLabel(Prefers.getString("home_style", "v2")));
-        mBinding.labText.setText(getString(R.string.setting_lab_summary));
         mBinding.adblockText.setText(getString(Setting.isAdBlockEnabled()
                 ? R.string.setting_adblock_summary_on : R.string.setting_adblock_summary));
         mBinding.tmdbText.setText(getString(Setting.isTmdbEnabled()
@@ -67,7 +66,6 @@ public class SettingAitvActivity extends BaseActivity {
     @Override
     protected void initEvent() {
         mBinding.homeStyle.setOnClickListener(v -> showHomeStyleDialog());
-        mBinding.lab.setOnClickListener(v -> LabActivity.start(this));
         mBinding.adblock.setOnClickListener(v -> SettingAdActivity.start(this));
         mBinding.tmdb.setOnClickListener(v -> SettingTmdbActivity.start(this));
         mBinding.aiService.setOnClickListener(v -> SettingAiActivity.start(this));

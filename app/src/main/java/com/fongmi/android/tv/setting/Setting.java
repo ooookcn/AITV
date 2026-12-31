@@ -903,29 +903,4 @@ public class Setting {
     public static void putPersonalRecommendation(boolean v) {
         Prefers.put("ai_personal_reco", v);
     }
-    // ====== 实验室设置 ======
-    public static boolean isLabForceH265() {
-        return Prefers.getBoolean("lab_force_h265", false);
-    }
-    public static void putLabForceH265(boolean value) {
-        Prefers.put("lab_force_h265", value);
-    }
-    public static boolean isLabPreloadNext() {
-        return Prefers.getBoolean("lab_preload_next", true);
-    }
-    public static void putLabPreloadNext(boolean value) {
-        Prefers.put("lab_preload_next", value);
-    }
-    public static boolean isLabHardwareDecode() {
-        return Prefers.getBoolean("lab_hw_decode", true);
-    }
-    public static void putLabHardwareDecode(boolean value) {
-        Prefers.put("lab_hw_decode", value);
-    }
-    public static boolean isLabLowLatency() {
-        return Prefers.getBoolean("lab_low_latency", false);
-    }
-    public static void putLabLowLatency(boolean value) {
-        Prefers.put("lab_low_latency", value);
-    }
 }

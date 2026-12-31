@@ -2,9 +2,12 @@ package com.fongmi.android.tv.api.loader;
 
 import android.text.TextUtils;
 
+import android.util.Log;
+
 import com.fongmi.android.tv.App;
 import com.fongmi.chaquo.Loader;
 import com.github.catvod.crawler.Spider;
+import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.crawler.SpiderNull;
 
 import java.util.Map;
@@ -12,13 +15,25 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class PyLoader {
 
+    private static final String TAG = "PyLoader";
     private final ConcurrentHashMap<String, Spider> spiders;
     private final Loader loader;
     private volatile String recent;
+    private volatile String lastError;
 
     public PyLoader() {
         spiders = new ConcurrentHashMap<>();
-        loader = new Loader();
+        try {
+            loader = new Loader();
+        } catch (Throwable e) {
+            lastError = "Python runtime init failed: " + e;
+            Log.e(TAG, lastError, e);
+            throw e;
+        }
+    }
+
+    public String getLastError() {
+        return lastError;
     }
 
     public void clear() {
@@ -39,7 +54,12 @@ public class PyLoader {
                 spider.init(App.get(), normalizeExt(ext));
                 return spider;
             } catch (Throwable e) {
-                e.printStackTrace();
+                lastError = "Python spider load failed: key=" + key + " api=" + api + " -> " + e;
+                Log.e(TAG, lastError, e);
+                try {
+                    SpiderDebug.log("PyLoader", lastError);
+                } catch (Throwable ignored) {
+                }
                 return new SpiderNull();
             }
         });

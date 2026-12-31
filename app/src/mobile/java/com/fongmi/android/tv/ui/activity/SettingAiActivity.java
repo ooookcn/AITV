@@ -12,6 +12,7 @@ import com.fongmi.android.tv.databinding.ActivitySettingAiBinding;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.AiServiceDialog;
+import com.fongmi.android.tv.ui.theme.SettingCatStyle;
 
 public class SettingAiActivity extends BaseActivity {
 
@@ -28,6 +29,7 @@ public class SettingAiActivity extends BaseActivity {
 
     @Override
     protected void initView(Bundle savedInstanceState) {
+        SettingCatStyle.apply(mBinding.getRoot());
         mBinding.toolbar.setNavigationOnClickListener(v -> finish());
         setText();
     }
